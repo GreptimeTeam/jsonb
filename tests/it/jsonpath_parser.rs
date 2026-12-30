@@ -16,6 +16,21 @@ use std::io::Write;
 
 use goldenfile::Mint;
 use jsonb::jsonpath::parse_json_path;
+use jsonb::jsonpath::Path;
+
+#[test]
+fn test_empty_quoted_fields() -> Result<(), jsonb::Error> {
+    for (input, field) in [
+        (r#"$."""#, Path::DotField("".into())),
+        (r#"$:"""#, Path::ColonField("".into())),
+        (r#"$[""]"#, Path::ObjectField("".into())),
+    ] {
+        let path = parse_json_path(input.as_bytes())?;
+        assert_eq!(path.paths, [Path::Root, field]);
+        assert_eq!(path.to_string(), input);
+    }
+    Ok(())
+}
 
 #[test]
 fn test_json_path() {
@@ -102,6 +117,7 @@ fn test_json_path_error() {
         r#"$['aaa'}'bbb']"#,
         r#"@ > 10"#,
         // Unterminated quoted fields, including escaped and UTF-8 content.
+        r#"$.""#,
         r#"$."a"#,
         r#""a"#,
         r#"$["a"#,

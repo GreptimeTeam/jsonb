@@ -383,9 +383,11 @@ impl Display for Path<'_> {
             Path::BracketWildcard => {
                 write!(f, "[*]")?;
             }
+            Path::ColonField(field) if field.is_empty() => write!(f, r#":"""#)?,
             Path::ColonField(field) => {
                 write!(f, ":{field}")?;
             }
+            Path::DotField(field) if field.is_empty() => write!(f, r#"."""#)?,
             Path::DotField(field) => {
                 write!(f, ".{field}")?;
             }
